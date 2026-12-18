@@ -44,6 +44,14 @@ Summary statistics from each pipeline stage are tracked under `results/*.json`. 
 
 `results/xai_full_dataset_results.json` is the full-dataset (design-facing) trust taxonomy run, cross-checked against `results/xai_results.json`'s held-out numbers. `results/repeat_blindspot_results.json` is the repeat-content blind-spot test: repeat-derived windows show *lower* odds of the lowest-trust scenario and *higher* odds of the highest-trust scenario after adjustment for applicability-domain distance and GC content (chr8/chr9 holdout: Scenario D OR 0.78, 95% CI 0.747-0.812; Scenario A OR 1.39, 95% CI 1.298-1.488) — no evidence of a repeat-based blind spot under this operational definition.
 
+### Populations
+
+Values in this repository are recomputed from the released checkpoints and data files, and the tables list the file that produced each number. Where a value differs slightly from the printed paper, this repository is the reference version.
+
+The held-out test set is chr8 and chr9 (42,844 windows); the training and validation pool is 474,946 windows on the other chromosomes, and the full dataset is 517,790 windows. The five-model ensemble (one model per fold, all five used) gives Spearman 0.782, RMSE 0.641 and MAE 0.508 on the test set. Consensus and coherence cutoffs (30th and 70th percentiles) are calibrated on a 2,000-window sample of the pool, and the applicability-domain cutoff is the 95th percentile of leave-one-out self-distances in a 5,000-window pool reference.
+
+Scenario shares depend on the population. On the test set, in-domain windows are 10.3% A, 23.6% B, 17.6% C and 48.6% D, and out-of-domain windows are 5.0% A, 12.0% B, 21.7% C and 61.3% D. On the full 517,790-window run (`results/ood_causal_coherence_full_dataset_results.json`) the shares are 10.2 / 23.3 / 18.1 / 48.3% in-domain and 4.9 / 12.9 / 21.1 / 61.1% out-of-domain.
+
 ## Supplementary causal-occlusion analyses
 
 These scripts test whether biologically exact, motif-span occlusion changes the coherence axis's behaviour relative to the fixed 32 bp bins used by `xai.py`. The motivation is that a fixed-width bin can split a motif across two bins or mix it with unrelated flanking sequence, so a perturbation unit defined by the motif itself is a stricter test of what the coherence score is actually measuring. This analysis does not replace `xai.py`'s bin-overlap coherence definition. It is kept as a separate, design-facing robustness and mechanistic check.
